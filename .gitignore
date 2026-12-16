@@ -1,0 +1,34 @@
+# Ayri private GitHub reposu (https://github.com/conquERROR76/clawd-ekran)
+clawd_ekran/
+
+# Derlenmis dagitim ve yerel eski yedekler
+paylas/
+yedek/
+
+# Calisma zamani durum, log ve uretilen ciktilar
+durum/
+gunluk/
+karne/
+reels/
+uyari/
+test/
+*.log
+acik_gunler.json
+ayarlar.json
+modlar.json
+kurulum.json
+
+# Python cache & yedek dosyalar
+__pycache__/
+*.pyc
+*.bak
+*.bak-*
+
+# Gizli anahtarlar (ASLA repoya girmez)
+telegram.json
+gizli.json
+*gizli*
+*secret*
+*token*
+.env
+.env.*

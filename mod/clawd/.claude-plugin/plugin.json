@@ -1,0 +1,6 @@
+{
+  "name": "clawd",
+  "version": "0.1.0",
+  "description": "Mesaj kutusunun üstünde yaşayan piksel Clawd: yazarken izler, Claude çalışırken işini canlandırır, iş bitince sevinir.",
+  "types": "./types/index.d.ts"
+}
