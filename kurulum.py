@@ -71,6 +71,38 @@ def remove_hooks(path):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
+def set_plugin_dir(path, mod_dir, enable):
+    """Safely add or remove mod_dir inside settings.json -> env.CLAUDE_CODE_PLUGIN_DIRS."""
+    if not enable and not os.path.exists(path):
+        return
+    data = {}
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    env = data.setdefault("env", {}) if enable else data.get("env")
+    if not isinstance(env, dict):
+        if not enable:
+            return
+        env = {}
+        data["env"] = env
+    raw = str(env.get("CLAUDE_CODE_PLUGIN_DIRS") or "")
+    sep = ";" if os.name == "nt" else ":"
+    parts = [p.strip() for p in raw.split(sep) if p.strip()]
+    norm_target = os.path.normcase(os.path.normpath(mod_dir))
+    parts = [p for p in parts if os.path.normcase(os.path.normpath(p)) != norm_target]
+    if enable:
+        parts.append(os.path.normpath(mod_dir))
+    if parts:
+        env["CLAUDE_CODE_PLUGIN_DIRS"] = sep.join(parts)
+    elif "CLAUDE_CODE_PLUGIN_DIRS" in env:
+        del env["CLAUDE_CODE_PLUGIN_DIRS"]
+    if not env and "env" in data:
+        del data["env"]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
 def shortcut(target, args=""):
     lnk = os.path.join(os.path.expanduser("~"), "Desktop", "Clawd.lnk")
     ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{l}');$s.TargetPath='{t}';$s.Arguments='{a}';"
@@ -108,6 +140,20 @@ def install(data_dir, res, opts, log=print):
                 {"_aciklama": C.DEFAULT_RULES["_aciklama"], "_surum": C.DEFAULT_RULES["_surum"], "kurallar": rules})
     backup = add_hooks(opts["settings"], hook_exe)
     log("hook'lar eklendi" + (f" (yedek: {os.path.basename(backup)})" if backup else ""))
+    mod_dir = os.path.join(data_dir, "mod", "clawd")
+    if opts.get("mod"):
+        mod_zip = os.path.join(res, "mod.zip")
+        if os.path.exists(mod_zip):
+            with zipfile.ZipFile(mod_zip) as z:
+                z.extractall(os.path.join(data_dir, "mod"))
+        else:
+            src_mod = os.path.join(res, "mod", "clawd")
+            if os.path.isdir(src_mod) and os.path.normcase(os.path.abspath(src_mod)) != os.path.normcase(os.path.abspath(mod_dir)):
+                shutil.copytree(src_mod, mod_dir, dirs_exist_ok=True)
+        set_plugin_dir(opts["settings"], mod_dir, enable=True)
+        log("Claude Code içi mod kuruldu (mesaj kutusu üstü Clawd)")
+    else:
+        set_plugin_dir(opts["settings"], mod_dir, enable=False)
     if opts["kisayol"]:
         shortcut(exe)
         log("masaüstüne kısayol kondu")
@@ -115,14 +161,17 @@ def install(data_dir, res, opts, log=print):
         ok, err = C.schedule_night_reel(exe)
         log("gece özeti 00:00'a kuruldu" if ok else "gece özeti kurulamadı: " + err[:80])
     C.save_json(os.path.join(data_dir, "kurulum.json"), {"surum": 1, "tarih": time.strftime("%Y-%m-%d %H:%M"),
-                                                         "settings": opts["settings"], "hook": hook_exe})
+                                                         "settings": opts["settings"], "hook": hook_exe,
+                                                         "mod": mod_dir if opts.get("mod") else ""})
     return exe
 
 
 def uninstall(data_dir, delete_data):
     meta = json.load(open(os.path.join(data_dir, "kurulum.json"), encoding="utf-8")) if \
         os.path.exists(os.path.join(data_dir, "kurulum.json")) else {}
-    remove_hooks(meta.get("settings") or settings_path())
+    set_path = meta.get("settings") or settings_path()
+    remove_hooks(set_path)
+    set_plugin_dir(set_path, meta.get("mod") or os.path.join(data_dir, "mod", "clawd"), enable=False)
     # only our own task: the one whose program lives in this Clawd folder
     q = subprocess.run(["powershell", "-NoProfile", "-Command",
                         f"(Get-ScheduledTask -TaskName '{TASK}' -ErrorAction SilentlyContinue).Actions.Execute"],
@@ -200,10 +249,12 @@ def run(data_dir, res):
     # 2 options
     f = section("2 · Neler olsun?")
     testing = bool(os.environ.get("CLAWD_TEST"))     # sandbox test: no shortcut, nothing started
+    v_mod = tk.BooleanVar(value=True)
     v_ses, v_kis, v_tg = tk.BooleanVar(value=True), tk.BooleanVar(value=not testing), tk.BooleanVar(value=False)
     v_karne, v_reels = tk.BooleanVar(value=False), tk.BooleanVar(value=False)
     v_token, v_chat = tk.StringVar(), tk.StringVar()
-    for text, var in (("Sesler (doğunca, kapanınca, iş bitince kısa sesler)", v_ses),
+    for text, var in (("Claude Code içi mod (mesaj kutusunun üstünde yaşayan Clawd, /clawd komutları)", v_mod),
+                      ("Sesler (doğunca, kapanınca, iş bitince kısa sesler)", v_ses),
                       ("Masaüstüne Clawd kısayolu", v_kis)):
         tk.Checkbutton(f, text=text, variable=var, bg=CREAM, activebackground=CREAM, font=("Segoe UI", 9)).pack(anchor="w")
     tk.Checkbutton(f, text="Telegram (bir Clawd 10 dk seni beklerse fotoğrafı telefonuna gelir)", variable=v_tg,
@@ -243,8 +294,9 @@ def run(data_dir, res):
     status.pack(fill="x", pady=(10, 0), **pad)
 
     def opts():
-        return {"ses": v_ses.get(), "kisayol": v_kis.get(), "telegram": v_tg.get(), "token": v_token.get().strip(),
-                "chat_id": v_chat.get().strip(), "karne": v_karne.get() and v_tg.get(),
+        return {"mod": v_mod.get(), "ses": v_ses.get(), "kisayol": v_kis.get(), "telegram": v_tg.get(),
+                "token": v_token.get().strip(), "chat_id": v_chat.get().strip(),
+                "karne": v_karne.get() and v_tg.get(),
                 "reels": v_reels.get() and v_tg.get() and ffmpeg_ok(), "settings": v_set.get(),
                 "looks": {g: dict(LOOKS)[v.get()] for g, v in looks.items()}}
 

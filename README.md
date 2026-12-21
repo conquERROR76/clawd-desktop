@@ -18,7 +18,7 @@
 
 ---
 
-> Harici donanım veya Python kurulumu gerektirmez. Tek dosya **`Clawd_Desktop_v1_Windows.exe`** indirip açtığında kurulum ekranı Claude Code hook'larını otomatik olarak ekler (eski `settings.json` dosyanı yedekler) ve her aktif yazışma için masanda tatlı bir piksel Clawd belirir.
+> Harici donanım veya Python kurulumu gerektirmez. Tek dosya **`Clawd_Desktop_v1_Windows.exe`** indirip açtığında kurulum ekranı hem **masaüstü maskotlarını** (Claude Code hook'larıyla) hem de **Claude Code içi modu** (`CLAUDE_CODE_PLUGIN_DIRS` üzerinden mesaj kutusunun üstünde yaşayan piksel Clawd) otomatik kurar; eski `settings.json` dosyanı yedekler. Sistem tepsisinden dilediğin zaman **Mod olarak / Yalnızca masaüstü / İkisi birden** arasında anında geçiş yapabilirsin.
 
 ---
 
@@ -38,6 +38,7 @@
 
 ## Özellikler
 
+- **Claude Code içi mod (`mod/clawd` dahil!):** İstersen kurulumda tek tikle Claude Code mesaj kutusunun üstünde yaşayan piksel Clawd modunu da kurar (`/clawd durum | isim | renk | aksesuar | oyun | göz` komutları, fareyi takip eden gözler ve sistem tepsisinden **Mod / Masaüstü / İkisi birden** anında geçiş).
 - **Her Claude Code yazışmasına bir maskot:** Yazışma kod yazıyorsa klavyeye basar, dosya okuyorsa kitap açar, arama yapıyorsa büyüteç tutar, onay bekliyorsa dikkat çeker, uzun bir iş bitince kutlama dansı yapar, uzun süre boşta kalırsa uyuyakalır.
 - **Canlı sosyal davranışlar:** İki Clawd karşılaştığında kısa sohbet balonları çıkarır, arada bir gri kedi ziyarete gelir, sağ tıklayarak istediğin animasyonu (dans, müzik, kitap, resim, uyku, serbest mod) seçebilirsin.
 - **Proje ve temaya göre aksesuarlar:** Yazışma başlığına veya proje klasörüne göre otomatik şapka, gözlük, 3D gözlük, kırmızı fular, kamera, taç veya papyon takar (`kurulum.py` üzerinden proje gruplarına kıyafet seçilebilir).
