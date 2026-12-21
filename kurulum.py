@@ -2,7 +2,7 @@
 # Finds Claude's files, asks only what it can't find, installs Clawd into
 # %LOCALAPPDATA%\Clawd and adds the hooks to Claude Code's settings.json
 # (with a backup). Also updates settings or removes Clawd again.
-import os, sys, json, glob, shutil, subprocess, time, zipfile
+import os, sys, json, glob, shutil, subprocess, time, zipfile, webbrowser
 
 TASK = "Clawd Gece Ozeti"
 EVENTS = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
@@ -148,7 +148,7 @@ def run(data_dir, res):
     import clawd as C
     installed = os.path.exists(os.path.join(data_dir, "kurulum.json"))
     root = tk.Tk()
-    root.title("Clawd kurulumu")
+    root.title("Clawd Desktop v1 — Kurulum")
     root.configure(bg=CREAM)
     root.resizable(False, False)
     try:
@@ -164,7 +164,7 @@ def run(data_dir, res):
         root._logo = logo
     except Exception:
         pass
-    tk.Label(head, text="Clawd\nMasaüstünde gezen Claude Code maskotları", bg=CREAM, fg=INK, justify="left",
+    tk.Label(head, text="Clawd Desktop v1\nMasaüstünde gezen Claude Code maskotları", bg=CREAM, fg=INK, justify="left",
              font=("Segoe UI", 13, "bold")).pack(side="left", padx=12)
 
     def section(title):
@@ -278,8 +278,10 @@ def run(data_dir, res):
     tk.Button(b, text="Ayarları güncelle" if installed else "Kur ve başlat", command=do_install, bg=ORANGE, fg="white",
               activebackground="#c4664a", **st).pack(side="right")
     tk.Button(b, text="Vazgeç", command=root.destroy, bg="#f1dfcd", **st).pack(side="right", padx=8)
+    tk.Button(b, text="☕ Buy Me a Coffee", command=lambda: webbrowser.open("https://buymeacoffee.com/bykyo"),
+              bg="#ffdd00", fg="#1d1d1f", activebackground="#f2cf00", **st).pack(side="left")
     if installed:
-        tk.Button(b, text="Kaldır", command=do_remove, bg="#f1dfcd", **st).pack(side="left")
+        tk.Button(b, text="Kaldır", command=do_remove, bg="#f1dfcd", **st).pack(side="left", padx=(8, 0))
     if "--otomatik" in sys.argv:      # test: press "Kur" with the defaults
         root.after(300, do_install)
     root.mainloop()

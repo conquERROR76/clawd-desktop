@@ -1,9 +1,20 @@
-# Ayri private GitHub reposu (https://github.com/conquERROR76/clawd-ekran)
+# Ayri GitHub reposu (https://github.com/conquERROR76/clawd-ekran)
 clawd_ekran/
 
-# Derlenmis dagitim ve yerel eski yedekler
+# Derlenmis dagitim, donanim ve yerel gelistirme klasorleri
 paylas/
 yedek/
+build/
+ani_film/
+ani_video/
+cyd_baglanti/
+meter_kasa/
+ani/kare_*.png
+ani/ani_35mm.mp4
+ClawdPad_Kisayollar.html
+Clawd_yedek.bat
+test_*.py
+aksesuar.json
 
 # Calisma zamani durum, log ve uretilen ciktilar
 durum/

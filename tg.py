@@ -7,11 +7,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOG = HERE / "tg.log"
-for _cand in (
-    HERE.parent / "telegram_bildirim",
-    Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop" / "claudelocal" / "telegram_bildirim",
-    Path(r"C:\isler\telegram_bildirim"),
-):
+_TG_ENV = os.environ.get("CLAWD_TG_DIR", "").strip()
+for _cand in ([Path(_TG_ENV)] if _TG_ENV else []) + [HERE.parent / "telegram_bildirim"]:
     if (_cand / "gonder.py").is_file():
         sys.path.insert(0, str(_cand))
         break

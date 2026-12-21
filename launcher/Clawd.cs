@@ -22,7 +22,6 @@ static class Program
             Path.Combine(here, "clawd.py"),
             Path.Combine(here, "clawd", "clawd.py"),
             Path.Combine(here, "..", "clawd.py"),
-            Path.Combine(home, "Desktop", "claudelocal", "clawd", "clawd.py"),
         };
         return tries.Select(Path.GetFullPath).FirstOrDefault(File.Exists);
     }
@@ -58,7 +57,7 @@ static class Program
         if (script == null || py == null)
         {
             MessageBox.Show(script == null
-                ? "clawd.py bulunamadı.\nBeklenen yer: Masaüstü\\claudelocal\\clawd\\clawd.py"
+                ? "clawd.py bulunamadı.\nClawd.exe ile aynı klasörde veya bir üst klasörde clawd.py olmalı."
                 : "Python bulunamadı. python.org'dan Python 3.12 kurulunca Clawd çalışır.",
                 "Clawd", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;

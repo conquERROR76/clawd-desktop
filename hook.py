@@ -53,7 +53,7 @@ def tool_category(name, tin):
         return "ajan"
     if n in ("bash", "powershell"):
         cmd = str((tin or {}).get("command", "")).lower().replace("\\", "/")
-        if "telegram_bildirim/gonder.py" in cmd:
+        if "gonder.py" in cmd or "telegram" in cmd:
             return "telegram"
         if any(w in cmd for w in VIDEO_CMD):
             return "video"

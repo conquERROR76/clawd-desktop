@@ -1,33 +1,91 @@
-# Clawd — Masaüstü Maskot ve Claude Code Durum Sistemi
+<div align="center">
 
-Claude Code oturumlarını masaüstünde canlı maskotlarla takip eden, uyarı ve gün sonu reels özetlerini Telegram'a gönderen sistem.
+<img src="docs/images/banner.png" alt="Clawd Desktop v1 Banner" width="100%" />
 
-## Klasör ve Bağlantı Düzeni
+# Clawd Desktop
 
-- **Gerçek Klasör:** `C:\isler\clawd`
-- **NTFS Junction:** `%USERPROFILE%\Desktop\claudelocal\clawd` → `C:\isler\clawd`
-- **Masaüstü Başlatıcı:** `launcher\Clawd.exe` (veya masaüstündeki kopyası `Desktop\Clawd.exe`)
+**Windows görev çubuğunun üstünde yürüyen, her Claude Code yazışmasını canlı piksel animasyonlarıyla canlandıran masaüstü maskot uygulaması**
 
-## İlişkili Private Repolar
+[![Sürüm](https://img.shields.io/badge/Sürüm-v1%20Standalone-1DB954?style=for-the-badge&logo=github&logoColor=white)](https://github.com/conquERROR76/clawd-desktop/releases/tag/v1)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-bykyo-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/bykyo)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#kurulum)
+[![Python](https://img.shields.io/badge/Python-Stdlib%20Only-60A5FA?style=for-the-badge&logo=python&logoColor=white)](#kaynak-koddan-çalıştırma)
+[![Lisans](https://img.shields.io/badge/Lisans-MIT-94A3B8?style=for-the-badge)](LICENSE)
 
-- **Telegram Teslim & Geri Yükleme:** `https://github.com/conquERROR76/telegram-bildirim`
-- **Fiziksel Ekran (ESP32 CYD):** `https://github.com/conquERROR76/clawd-ekran` (`clawd_ekran/` içine klonlanır)
+[Özellikler](#özellikler) · [Animasyonlar](#animasyon-vitrini) · [Kurulum](#kurulum) · [Destek Ol](#destek-ol) · [ClawdPad (ESP32 Ekran)](https://github.com/conquERROR76/clawd-ekran)
 
-## Format Sonrası Geri Yükleme
+</div>
 
-En kolay yol `telegram-bildirim` reposundaki `kur.ps1` scriptini `-ClawdCek` parametresiyle çalıştırmaktır:
+---
+
+> Harici donanım veya Python kurulumu gerektirmez. Tek dosya **`Clawd_Desktop_v1_Windows.exe`** indirip açtığında kurulum ekranı Claude Code hook'larını otomatik olarak ekler (eski `settings.json` dosyanı yedekler) ve her aktif yazışma için masanda tatlı bir piksel Clawd belirir.
+
+---
+
+## Masaüstü Önizlemesi
+
+<p align="center">
+  <img src="docs/images/desktop_preview.png" alt="Clawd Desktop Gerçek Masaüstü Önizlemesi" width="95%" />
+</p>
+
+## Animasyon Vitrini
+
+<p align="center">
+  <img src="docs/images/animations_sheet.png" alt="Clawd Desktop Tüm Piksel Animasyonları" width="95%" />
+</p>
+
+---
+
+## Özellikler
+
+- **Her Claude Code yazışmasına bir maskot:** Yazışma kod yazıyorsa klavyeye basar, dosya okuyorsa kitap açar, arama yapıyorsa büyüteç tutar, onay bekliyorsa dikkat çeker, uzun bir iş bitince kutlama dansı yapar, uzun süre boşta kalırsa uyuyakalır.
+- **Canlı sosyal davranışlar:** İki Clawd karşılaştığında kısa sohbet balonları çıkarır, arada bir gri kedi ziyarete gelir, sağ tıklayarak istediğin animasyonu (dans, müzik, kitap, resim, uyku, serbest mod) seçebilirsin.
+- **Proje ve temaya göre aksesuarlar:** Yazışma başlığına veya proje klasörüne göre otomatik şapka, gözlük, 3D gözlük, kırmızı fular, kamera, taç veya papyon takar (`kurulum.py` üzerinden proje gruplarına kıyafet seçilebilir).
+- **Tek tık kurulum & kaldırma:** İlk açılışta açılan kurulum penceresi `%LOCALAPPDATA%\Clawd` klasörüne kurulur, `~/.claude/settings.json` dosyasını yedekleyerek hook'ları ekler ve istersen tek tıkla her şeyi geri kaldırır.
+- **İsteğe bağlı Telegram bildirimleri:** İstersen kurulumda kendi Telegram bot token + chat id bilgini girerek 10 dk onay bekleyen Clawd uyarısı, gün sonu karnesi veya gece özeti alabilirsin (kurmak zorunlu değil).
+- **Sistem tepsisi kontrolü:** Sağ alttaki tepsi ikonundan görünüm modu, Kurulum / Ayarlar, `☕ Buy Me a Coffee` ve Çıkış tek tıkla erişilebilir.
+
+---
+
+## Kurulum
+
+### Seçenek 1 — Tek Dosya Windows Uygulaması (Önerilen)
+1. [Releases (v1)](https://github.com/conquERROR76/clawd-desktop/releases/tag/v1) sayfasından **`Clawd_Desktop_v1_Windows.exe`** dosyasını indirin.
+2. Çift tıklayın; açılan **Clawd Desktop v1 — Kurulum** penceresinden tercihlerinizi seçip **Kur ve başlat** butonuna basın.
+3. Claude Code'da yeni bir mesaj yazdığınızda görev çubuğunun üstünde Clawd belirecektir.
+
+### Seçenek 2 — Kaynak Koddan Çalıştırma
+Saf Python standart kütüphanesi (`tkinter` + `ctypes`) kullanır, harici paket gerekmez:
 
 ```powershell
-cd "$env:USERPROFILE\Desktop\claudelocal\telegram_bildirim"
-.\kur.ps1 -ClawdCek
+git clone https://github.com/conquERROR76/clawd-desktop.git
+cd clawd-desktop
+pythonw clawd.py --ac
 ```
 
-Alternatif olarak manuel klonlama:
-
+Tek dosya `.exe` paketlemek için:
 ```powershell
-git clone https://github.com/conquERROR76/clawd.git C:\isler\clawd
-git clone https://github.com/conquERROR76/clawd-ekran.git C:\isler\clawd\clawd_ekran
-cmd /c mklink /J "%USERPROFILE%\Desktop\claudelocal\clawd" "C:\isler\clawd"
+python -I launcher\paketle.py
 ```
 
-> **Güvenlik:** `telegram.json`, `gizli.json` ve çalışma zamanı durum/log dosyaları `.gitignore` ile repo dışında tutulur.
+---
+
+## İlgili Proje
+
+- **Fiziksel ESP32 CYD Ekran Deck'i:** Masaüstü ekran + 27 ekranlı dokunmatik kontrol merkezi için → [conquERROR76/clawd-ekran](https://github.com/conquERROR76/clawd-ekran)
+
+---
+
+## Destek Ol
+
+Clawd Desktop tamamen ücretsiz ve açık kaynaklıdır. İşine yaradıysa bir kahve ısmarlayarak destek olabilirsin ☕
+
+<p align="center">
+  <a href="https://buymeacoffee.com/bykyo">
+    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-buymeacoffee.com%2Fbykyo-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" />
+  </a>
+</p>
+
+## Lisans
+
+- **MIT Lisansı** — [LICENSE](LICENSE)

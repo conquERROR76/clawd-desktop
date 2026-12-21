@@ -1,6 +1,6 @@
 // Clawd modu: mesaj kutusunun üstünde yaşayan piksel Clawd.
-// Davranış mantığı (yazarken izleme, gıdıklanma, seviye, aksesuar, komut) Kaan'ın
-// arkadaşının "maskot" modundan uyarlandı; çizim Clawd masaüstü uygulamasının
+// Davranış mantığı (yazarken izleme, gıdıklanma, seviye, aksesuar, komut)
+// "maskot" modundan uyarlandı; çizim Clawd Desktop uygulamasının
 // piksel yengeci. Clawd uygulamasının tepsi menüsünde "yalnızca masaüstü"
 // seçilirse ~/.claude/clawd_gorunum.json içinde "mod": false yazar ve mod gizlenir.
 //

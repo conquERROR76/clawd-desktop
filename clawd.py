@@ -1046,15 +1046,13 @@ DEFAULT_RULES = {
                   "Boyun: fular, papyon, kamera. Yüz: gozluk, gozluk-3d. El: injector. Gövde: takim-mor."),
     "_surum": 3,
     "kurallar": [
-        {"ad": "Fikret", "proje": True, "anahtar": ["fikret", "kirmizi fular"], "boyun": "fular"},
-        {"ad": "Injector / M&C", "proje": True, "anahtar": ["injector", "m&c", "autoteile"], "kafa": "baret", "el": "injector"},
-        {"ad": "Zenit Media", "proje": True, "anahtar": ["zenit"], "govde": "takim-mor"},
+        {"ad": "Video / kurgu", "anahtar": ["video", "kurgu", "premiere", "davinci", "edit", "montaj"], "boyun": "fular"},
         {"ad": "Brief / yarışma (sadece başlıkta geçerse)", "anahtar": ["brief", "yarisma"], "kafa": "tac"},
         {"ad": "Drone", "anahtar": ["drone", "avata", "dji"], "kafa": "pervane"},
         {"ad": "Sosyal medya", "anahtar": ["instagram", "tiktok", "youtube", "reels"], "kafa": "kep-kirmizi"},
         {"ad": "Reklam / marka", "anahtar": ["reklam", "billboard", "marka", "brand", "logo"], "kafa": "bere"},
-        {"ad": "Fotoğraf / lens", "anahtar": ["foto", "lens", "kamera", "fuji", "helios", "focus"], "boyun": "kamera"},
-        {"ad": "Etkinlik / düğün", "anahtar": ["dugun", "nisan", "kina", "etkinlik", "event"], "boyun": "papyon"},
+        {"ad": "Fotoğraf / kamera", "anahtar": ["foto", "lens", "kamera", "fuji", "focus"], "boyun": "kamera"},
+        {"ad": "Etkinlik / sunum", "anahtar": ["sunum", "etkinlik", "event", "lansman"], "boyun": "papyon"},
         {"ad": "Kod / uygulama", "anahtar": ["kod", "uygulama", "site", "web", "qr", "app"], "yuz": "gozluk"},
         {"ad": "3D", "anahtar": ["3d", "blender"], "yuz": "gozluk-3d"},
     ],
@@ -1824,7 +1822,7 @@ MENU = [
 MODES = os.path.join(HERE, "modlar.json")
 
 DIALOGS = [
-    ["Selam!", "Aa, selam!", "Kaan ne yapıyor?", "Kurguda galiba"],
+    ["Selam!", "Aa, selam!", "Bugün ne yapıyoruz?", "Kod yazıyoruz galiba"],
     ["N'aber?", "Boştayım", "Ben de", "Kahve molası?"],
     ["Render bitti mi?", "Bakmadım ki", "Ben bakarım", "Sağ ol!"],
     ["Bugün çok çalıştık", "Hem de nasıl", "Uyku vakti mi?", "Az sonra..."],
@@ -2862,7 +2860,10 @@ GORUNUM_DOSYA = os.path.join(os.path.expanduser("~"), ".claude", "clawd_gorunum.
 GORUNUMLER = [("mod", "Mod olarak (Claude'da mesaj kutusunun üstünde)"),
               ("masaustu", "Masaüstü uygulaması olarak (görev çubuğunda)"),
               ("ikisi", "İkisi aynı anda")]
+TRAY_KURULUM = 7
+TRAY_DONATE = 8
 TRAY_KAPAT = 9
+DONATE_URL = "https://buymeacoffee.com/bykyo"
 
 
 def icon_path():
@@ -2996,10 +2997,13 @@ class Tray:
         from ctypes import wintypes as wt
         u = self._u
         m = u.CreatePopupMenu()
-        u.AppendMenuW(m, 0x1 | 0x2, 0, "Clawd nasıl açılsın?")              # MF_GRAYED | MF_DISABLED
+        u.AppendMenuW(m, 0x1 | 0x2, 0, "Clawd Desktop v1 · Nasıl açılsın?") # MF_GRAYED | MF_DISABLED
         u.AppendMenuW(m, 0x800, 0, None)                                     # MF_SEPARATOR
         for i, (key, text) in enumerate(GORUNUMLER, 1):
             u.AppendMenuW(m, 0x8 if self.view == key else 0, i, text)       # MF_CHECKED
+        u.AppendMenuW(m, 0x800, 0, None)
+        u.AppendMenuW(m, 0, TRAY_KURULUM, "Kurulum / Ayarlar")
+        u.AppendMenuW(m, 0, TRAY_DONATE, "☕ Destek Ol (Buy Me a Coffee)")
         u.AppendMenuW(m, 0x800, 0, None)
         u.AppendMenuW(m, 0, TRAY_KAPAT, "Clawd'u kapat")
         pt = wt.POINT()
@@ -3009,7 +3013,14 @@ class Tray:
         u.PostMessageW(hwnd, 0, 0, 0)
         u.DestroyMenu(m)
         if cmd:
-            self.picks.put(GORUNUMLER[cmd - 1][0] if 1 <= cmd <= len(GORUNUMLER) else "kapat")
+            if 1 <= cmd <= len(GORUNUMLER):
+                self.picks.put(GORUNUMLER[cmd - 1][0])
+            elif cmd == TRAY_KURULUM:
+                self.picks.put("kurulum")
+            elif cmd == TRAY_DONATE:
+                self.picks.put("donate")
+            else:
+                self.picks.put("kapat")
 
     def set_tip(self, tip):
         self.tip = tip
@@ -3586,6 +3597,18 @@ class App:
             if pick == "kapat":
                 self.quit()
                 return
+            if pick == "donate":
+                import webbrowser
+                webbrowser.open(DONATE_URL)
+                continue
+            if pick == "kurulum":
+                import subprocess
+                if FROZEN:
+                    subprocess.Popen([sys.executable, "--kurulum"], creationflags=0x08000000)
+                else:
+                    subprocess.Popen([sys.executable, "-c", f"import sys;sys.path.insert(0,{HERE!r});import kurulum;kurulum.run({HERE!r},{RES!r})"],
+                                     creationflags=0x08000000)
+                continue
             self.choose(pick)
 
     def choose(self, view):
@@ -3775,14 +3798,14 @@ def snapshot(out, durum, demo=None, ticks=12):
     random.seed(4)
     if demo == "aksesuar":
         app.area = (0, 0, 1240, 300)
-        demo_t = [("Fikret Araba video düzenlemesi", "FİKRET Video, Fotoğraf, Tasarım, 3D", "video"),
-                  ("5. Hafta Injector Marketing Videosu", "Injector Marketing Kurgu", "bosta"),
-                  ("Zenit Media Vol 2", "Zenit Media", "bosta"),
-                  ("Kırmızı Fular atık toplama tasarımı", "FİKRET Brief", "bosta"),
-                  ("DJI Avata 2 video stabilizasyon", "FİKRET Video, Fotoğraf, Tasarım, 3D", "bosta"),
-                  ("QR Kod Uygulaması", "FİKRET Video, Fotoğraf, Tasarım, 3D", "kod"),
-                  ("Helios 44-2 lens önerileri", "", "bosta"),
-                  ("Kına gecesi klibi", "", "bosta"),
+        demo_t = [("Video kurgu düzenlemesi", "Video & Kurgu", "video"),
+                  ("Web uygulaması arayüzü", "Geliştirme", "kod"),
+                  ("Sosyal medya reels klibi", "Sosyal Medya", "bosta"),
+                  ("Marka brief sunumu", "Tasarım", "bosta"),
+                  ("Drone çekim stabilizasyonu", "Prodüksiyon", "bosta"),
+                  ("QR Kod Uygulaması", "Geliştirme", "kod"),
+                  ("Kamera lens rehberi", "", "bosta"),
+                  ("Etkinlik tanıtım klibi", "", "bosta"),
                   ("Blender 3D ürün sahnesi", "", "bosta")]
         app.titles = {f"demo-{i}": {"title": t, "archived": False, "local": f"local_demo{i}", "unread": False, "ask": ""}
                       for i, (t, g_, _) in enumerate(demo_t)}
@@ -3790,9 +3813,9 @@ def snapshot(out, durum, demo=None, ticks=12):
         app.sweat = 1
     if demo == "uyari":
         app.titles = {
-            "demo-0": {"title": "Kırmızı Fular PDF", "archived": False, "unread": True, "ask": ""},
-            "demo-1": {"title": "Zenit Media Vol 2", "archived": False, "unread": False,
-                       "ask": "Instagram'a zenitmediatr hesabıyla giriş yaptın mı?"},
+            "demo-0": {"title": "Proje Raporu PDF", "archived": False, "unread": True, "ask": ""},
+            "demo-1": {"title": "Sosyal Medya Planı", "archived": False, "unread": False,
+                       "ask": "Değişiklikleri yayınlamamı onaylıyor musun?"},
         }
     app.poll()
     sids = sorted(app.clawds)
@@ -3899,9 +3922,8 @@ def send(msg, read=False):
 
 
 def dev_install():
-    """This PC: the hand-built Clawd in claudelocal\\clawd (hooks already point at it)."""
-    p = os.path.join(os.path.expanduser("~"), "Desktop", "claudelocal", "clawd", "clawd.py")
-    return p if os.path.exists(p) else None
+    """Standalone desktop app always manages its own %LOCALAPPDATA%\\Clawd folder."""
+    return None
 
 
 def find_pythonw():
